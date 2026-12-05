@@ -4,3 +4,5 @@ dados/brutos/despesas-deputados-2025.json
 
 .ipynb_checkpoints/
 __pycache__/
+
+.venv/

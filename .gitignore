@@ -1,3 +1,6 @@
+# arquivos só de contexto local (enunciados, entregas anteriores, rascunhos)
+_local/
+
 # arquivo da CEAP tem ~225 MB (limite do GitHub: 100 MB) — baixar pelo link do README
 dados/brutos/despesas-deputados-2025.json
 *.zip

@@ -17,7 +17,7 @@ Uso da Cota para o Exercício da Atividade Parlamentar (CEAP) pelos deputados fe
 | Fonte | Publicador | Link | Formato | Data da coleta | Papel |
 |---|---|---|---|---|---|
 | Cota parlamentar 2025 (`despesas-deputados-2025.json`) | Câmara dos Deputados | https://dadosabertos.camara.leg.br/swagger/api.html#staticfile | JSON | 2026-12-04 | Fonte principal (dataset do trabalho de limpeza) |
-| API de Dados Abertos — `/deputados` e `/deputados/{id}` | Câmara dos Deputados | https://dadosabertos.camara.leg.br/swagger/api.html | JSON (API) | AAAA-MM-DD | Fonte nova: CPF, partido, escolaridade |
+| API de Dados Abertos — `/deputados` e `/deputados/{id}` | Câmara dos Deputados | https://dadosabertos.camara.leg.br/swagger/api.html | JSON (API) | 2026-12-06 | Fonte nova: CPF, partido, escolaridade |
 | Candidatos — Eleições 2022 (`consulta_cand_2022_GO.csv`) | Tribunal Superior Eleitoral (TSE) | https://dadosabertos.tse.jus.br/dataset/candidatos-2022 | CSV (`;`, latin-1) | 2026-12-04 | Fonte nova de outro publicador: ocupação, instrução, situação na eleição |
 
 ### Chaves de junção
@@ -31,17 +31,32 @@ Uso da Cota para o Exercício da Atividade Parlamentar (CEAP) pelos deputados fe
 ```
 .
 ├── README.md
-├── 01_extracao_integracao.ipynb
+├── requirements.txt
+├── 01_extracao_integracao.ipynb   # extração, junções (merge left/inner, join, concat) e dados tratados
+├── 02_etl_sql.ipynb               # carga no SQLite (CREATE TABLE + to_sql) e consultas
+├── sql/
+│   └── consultas.sql              # as consultas SQL do projeto, comentadas
 └── dados/
-    ├── brutos/      # arquivos como vieram da fonte
-    └── tratados/
+    ├── brutos/                    # arquivos como vieram da fonte
+    ├── tratados/                  # despesas.csv, deputados.csv, candidatos_2022.csv
+    └── projeto.db                 # banco SQLite gerado pelo notebook 02 (~1,3 MB)
 ```
 
+## Banco SQLite (`dados/projeto.db`)
+
+| Tabela | Uma linha por | Linhas | Chave primária | Chave estrangeira |
+|---|---|---|---|---|
+| `candidatos_2022` | candidato a dep. federal em GO (TSE) | 377 | `cpf` | — |
+| `deputados` | deputado federal de GO (API da Câmara) | 20 | `id_deputado` | `cpf` → `candidatos_2022` |
+| `despesas` | nota da cota parlamentar (CEAP GO 2025) | 3.957 | `id_despesa` | `id_deputado` → `deputados` |
+
 ## Como rodar
-1. Colocar em `dados/brutos/`:
-   - `despesas-deputados-2025.json`
+1. Instalar as dependências: `pip install -r requirements.txt`.
+2. Colocar em `dados/brutos/` (ou deixar o notebook baixar o zip da CEAP sozinho):
+   - `despesas-deputados-2025.json` ou `Ano-2025.json.zip`
    - `consulta_cand_2022_GO.csv` (de dentro do `consulta_cand_2022.zip` do TSE) ou o próprio zip
-2. Abrir `01_extracao_integracao.ipynb` e executar **Kernel → Restart & Run All**.
-   Na primeira execução o notebook consulta a API da Câmara e salva a resposta em `dados/brutos/api_deputados_GO_leg57.json`. Nas próximas, ele lê esse arquivo.
+3. Abrir `01_extracao_integracao.ipynb` e executar **Kernel → Restart & Run All**. Ele grava os CSV em `dados/tratados/`.
+   Se `dados/brutos/api_deputados_GO_leg57.json` não existir, o notebook consulta a API da Câmara e salva a resposta nesse arquivo.
+4. Abrir `02_etl_sql.ipynb` e executar **Restart & Run All**. Ele recria `dados/projeto.db` do zero e roda as consultas.
 
 > Se `despesas-deputados-2025.json` passar de 100 MB (limite do GitHub), ele não vai para o repositório. Baixe-o em: https://www.camara.leg.br/cotas/Ano-2025.json.zip

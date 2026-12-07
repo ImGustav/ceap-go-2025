@@ -1,0 +1,51 @@
+flowchart TB
+    subgraph FONTES["Fontes públicas"]
+        A1["Cota parlamentar 2025<br/>Câmara · JSON/ZIP<br/>(Brasil inteiro)"]
+        A2["API Dados Abertos<br/>Câmara · /deputados<br/>(JSON)"]
+        A3["Candidatos 2022<br/>TSE · CSV<br/>(todos os cargos)"]
+    end
+
+    subgraph NB1["Notebook 01 · extração e integração"]
+        B1["Filtra GO<br/>3.957 notas"]
+        B2["Limpa e normaliza<br/>20 deputados · CPF 11 dígitos"]
+        B3["Filtra dep. federal<br/>remove CPF duplicado<br/>377 candidatos"]
+        M1{{"Merge 1 (m:1)<br/>idDeputado = id"}}
+        M2{{"Merge 2 (1:1)<br/>CPF"}}
+        B4["inner × left · join · concat<br/>validações"]
+    end
+
+    T[("dados/tratados/<br/>despesas.csv<br/>deputados.csv<br/>candidatos_2022.csv")]
+
+    subgraph NB2["Notebook 02 · ETL SQL"]
+        C1["CREATE TABLE<br/>PK, FK, CHECK"]
+        C2["to_sql + validação<br/>linhas, soma, FK"]
+        C3["8 consultas<br/>+ view vw_resumo_deputado"]
+    end
+
+    DB[("dados/projeto.db<br/>SQLite")]
+
+    subgraph NB3["Notebook 03 · EDA e visualização"]
+        D1["5 perguntas · 5 hipóteses"]
+        D2["6+ gráficos<br/>antes e depois · painel"]
+    end
+
+    E["Big Idea e recomendação<br/>resumo executivo · pitch"]
+
+    A1 --> B1 --> M1
+    A2 --> B2 --> M1
+    B2 --> M2
+    A3 --> B3 --> M2
+    M1 --> B4
+    M2 --> B4
+    B4 --> T --> C1 --> C2 --> DB
+    DB --> C3
+    C3 --> D1 --> D2 --> E
+
+    classDef fonte fill:#e8f1fb,stroke:#2b6cb0,color:#1a365d
+    classDef nb fill:#fff7e6,stroke:#d69e2e,color:#744210
+    classDef arq fill:#e6fffa,stroke:#2c7a7b,color:#234e52
+    classDef fim fill:#fed7d7,stroke:#c53030,color:#742a2a
+    class A1,A2,A3 fonte
+    class B1,B2,B3,B4,M1,M2,C1,C2,C3,D1,D2 nb
+    class T,DB arq
+    class E fim

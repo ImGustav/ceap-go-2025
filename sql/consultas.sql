@@ -1,5 +1,6 @@
 -- =====================================================================
 -- Consultas SQL do projeto — CEAP GO 2025 (Grupo 8)
+-- Q1 a Q8: consultas | Q9: view final vw_resumo_deputado
 -- Banco: dados/projeto.db (gerado pelo notebook 02_etl_sql.ipynb)
 --
 -- Tabelas:
@@ -166,3 +167,55 @@ FROM deputados AS d
 LEFT JOIN despesas        AS e ON e.id_deputado = d.id_deputado
 LEFT JOIN candidatos_2022 AS c ON c.cpf         = d.cpf
 WHERE e.id_despesa IS NULL;
+
+
+-- ---------------------------------------------------------------------
+-- Q9. VIEW FINAL — vw_resumo_deputado
+-- Uma linha por deputado, juntando as três fontes (CEAP + API + TSE):
+-- perfil pessoal, perfil eleitoral de 2022 e o resumo do gasto da cota.
+-- É a base do notebook 03 (EDA e visualização).
+-- LEFT JOIN a partir de deputados: quem não lançou nota continua na
+-- view, com qtd_notas = 0 e total_liquido = 0.
+-- categoria_principal = categoria com maior valor líquido de cada
+-- deputado (ROW_NUMBER() OVER PARTITION BY).
+-- ---------------------------------------------------------------------
+DROP VIEW IF EXISTS vw_resumo_deputado;
+CREATE VIEW vw_resumo_deputado AS
+WITH por_categoria AS (
+    SELECT id_deputado,
+           categoria,
+           SUM(valor_liquido) AS valor_categoria,
+           ROW_NUMBER() OVER (
+               PARTITION BY id_deputado
+               ORDER BY SUM(valor_liquido) DESC
+           ) AS posicao
+    FROM despesas
+    GROUP BY id_deputado, categoria
+),
+por_deputado AS (
+    SELECT id_deputado,
+           COUNT(*)           AS qtd_notas,
+           SUM(valor_liquido) AS total_liquido
+    FROM despesas
+    GROUP BY id_deputado
+)
+SELECT
+    d.id_deputado,
+    d.nome_eleitoral,
+    d.partido_atual,
+    c.partido_2022,
+    d.sexo,
+    d.situacao,
+    d.escolaridade,
+    c.grau_instrucao,
+    c.ocupacao,
+    c.situacao_eleicao,
+    COALESCE(p.qtd_notas, 0)                 AS qtd_notas,
+    ROUND(COALESCE(p.total_liquido, 0), 2)   AS total_liquido,
+    ROUND(p.total_liquido * 1.0 / p.qtd_notas, 2) AS ticket_medio,
+    k.categoria                              AS categoria_principal,
+    ROUND(100.0 * k.valor_categoria / p.total_liquido, 1) AS pct_categoria_principal
+FROM deputados AS d
+JOIN candidatos_2022 AS c        ON c.cpf = d.cpf
+LEFT JOIN por_deputado AS p      ON p.id_deputado = d.id_deputado
+LEFT JOIN por_categoria AS k     ON k.id_deputado = d.id_deputado AND k.posicao = 1;

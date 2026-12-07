@@ -42,9 +42,15 @@ Cada checkpoint tem uma tag no Git. O link abre o repositório exatamente como e
 ├── README.md
 ├── requirements.txt
 ├── 01_extracao_integracao.ipynb   # extração, junções (merge left/inner, join, concat) e dados tratados
-├── 02_etl_sql.ipynb               # carga no SQLite (CREATE TABLE + to_sql) e consultas
+├── 02_etl_sql.ipynb               # carga no SQLite (CREATE TABLE + to_sql), 8 consultas e view final
+├── 03_eda_visualizacao.ipynb      # EDA, gráficos, antes e depois e painel final
 ├── sql/
-│   └── consultas.sql              # as consultas SQL do projeto, comentadas
+│   └── consultas.sql              # as consultas SQL (Q1 a Q8) e a view final (Q9), comentadas
+├── docs/
+│   ├── dicionario_dados.md        # dicionário de dados (tabelas, colunas, chaves, limitações)
+│   ├── diagrama_pipeline.png      # diagrama do fluxo do pipeline (código em diagrama_pipeline.mmd)
+│   ├── resumo_executivo.pdf       # resumo de 1 página: Big Idea, gráficos, recomendações, limitações
+│   └── pitch_slides.pdf           # slides do pitch
 └── dados/
     ├── brutos/                    # arquivos como vieram da fonte
     ├── tratados/                  # despesas.csv, deputados.csv, candidatos_2022.csv
@@ -58,6 +64,13 @@ Cada checkpoint tem uma tag no Git. O link abre o repositório exatamente como e
 | `candidatos_2022` | candidato a dep. federal em GO (TSE) | 377 | `cpf` | — |
 | `deputados` | deputado federal de GO (API da Câmara) | 20 | `id_deputado` | `cpf` → `candidatos_2022` |
 | `despesas` | nota da cota parlamentar (CEAP GO 2025) | 3.957 | `id_despesa` | `id_deputado` → `deputados` |
+| `vw_resumo_deputado` (view) | deputado, com perfil pessoal, perfil eleitoral e resumo do gasto | 20 | `id_deputado` | — |
+
+A view `vw_resumo_deputado` junta as três tabelas e é a base do notebook 03. Todas as colunas estão descritas em [`docs/dicionario_dados.md`](docs/dicionario_dados.md).
+
+## Fluxo do pipeline
+
+![Diagrama do pipeline](docs/diagrama_pipeline.png)
 
 ## Como rodar
 1. Instalar as dependências: `pip install -r requirements.txt`.
@@ -66,6 +79,24 @@ Cada checkpoint tem uma tag no Git. O link abre o repositório exatamente como e
    - `consulta_cand_2022_GO.csv` (de dentro do `consulta_cand_2022.zip` do TSE) ou o próprio zip
 3. Abrir `01_extracao_integracao.ipynb` e executar **Kernel → Restart & Run All**. Ele grava os CSV em `dados/tratados/`.
    Se `dados/brutos/api_deputados_GO_leg57.json` não existir, o notebook consulta a API da Câmara e salva a resposta nesse arquivo.
-4. Abrir `02_etl_sql.ipynb` e executar **Restart & Run All**. Ele recria `dados/projeto.db` do zero e roda as consultas.
+4. Abrir `02_etl_sql.ipynb` e executar **Restart & Run All**. Ele recria `dados/projeto.db` do zero, roda as 8 consultas e cria a view `vw_resumo_deputado`.
+5. Abrir `03_eda_visualizacao.ipynb` e executar **Restart & Run All**. Ele lê a view do banco e gera os gráficos e o painel final.
+
+As consultas também podem ser rodadas fora do Python, com o cliente `sqlite3`: `sqlite3 dados/projeto.db < sql/consultas.sql`.
 
 > Se `despesas-deputados-2025.json` passar de 100 MB (limite do GitHub), ele não vai para o repositório. Baixe-o em: https://www.camara.leg.br/cotas/Ano-2025.json.zip
+
+## Documentos
+
+| Documento | Arquivo |
+|---|---|
+| Dicionário de dados | [`docs/dicionario_dados.md`](docs/dicionario_dados.md) |
+| Diagrama do pipeline | [`docs/diagrama_pipeline.png`](docs/diagrama_pipeline.png) |
+| Resumo executivo (1 página) | `docs/resumo_executivo.pdf` |
+| Slides do pitch | `docs/pitch_slides.pdf` |
+
+## Vídeo do pitch
+
+**Link:** _(colar aqui o link do YouTube não listado ou do Google Drive com acesso para "qualquer pessoa com o link")_
+
+Duração de 5 a 7 minutos, com a participação de todos os integrantes.

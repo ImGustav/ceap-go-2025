@@ -34,6 +34,7 @@ Cada checkpoint tem uma tag no Git. O link abre o repositório exatamente como e
 |---|---|---|---|---|
 | CP1 — Fontes de dados e primeiro merge validado | 16 | 2026-12-04 | [`cp1`](https://github.com/ImGustav/ceap-go-2025/tree/cp1) | README inicial, fontes, `01_extracao_integracao.ipynb` parcial com os merges `left` validados (`indicator=True`, `validate=`) |
 | CP2 — Banco SQLite e primeiras consultas | 17 | 2026-12-06 | [`cp2`](https://github.com/ImGustav/ceap-go-2025/tree/cp2) | Notebook 01 concluído (`inner`/`left`, `join`, `concat`), dados em `dados/tratados/`, `02_etl_sql.ipynb` (carga no SQLite e consultas), `sql/consultas.sql`, `dados/projeto.db` |
+| CP3 — Perguntas, hipóteses e rascunho do painel | 18 | 2026-12-10 | [`cp3`](https://github.com/ImGustav/ceap-go-2025/tree/cp3) | Notebook 02 concluído (8 consultas, view `vw_resumo_deputado` e conferência da Q1 com Pandas); `03_eda_visualizacao.ipynb` com público-alvo e Big Idea, 5 perguntas com hipótese e status (confirmada, refutada ou inconclusiva), análises univariada e bivariada, rascunho do painel e gráficos em `figuras/` |
 
 ## Estrutura
 

@@ -98,6 +98,8 @@ As consultas também podem ser rodadas fora do Python, com o cliente `sqlite3`: 
 
 ## Vídeo do pitch
 
-**Link:** _(colar aqui o link do YouTube não listado ou do Google Drive com acesso para "qualquer pessoa com o link")_
+**Link:** https://drive.google.com/file/d/14VnXWbA9DXtbxyr-5AAqCNiHl8na2bWh/view
+
+Pasta no Google Drive (acesso para "qualquer pessoa com o link"): https://drive.google.com/drive/folders/1ujuEtxayWKeQcjl-v4pRZVoY4HezVh2b?usp=sharing
 
 Duração de 5 a 7 minutos, com a participação de todos os integrantes.
